@@ -1,0 +1,451 @@
+<div class="admin-dashboard">
+  <!-- Header -->
+  <div class="dashboard-header bg-primary text-white py-4">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h1 class="display-5 fw-bold mb-2">
+            <i class="fas fa-tachometer-alt me-3"></i>
+            Admin Dashboard
+          </h1>
+          <p class="lead mb-0">System Management and Operations</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <div class="btn-group">
+            <button class="btn btn-light" routerLink="/admin/books">
+              <i class="fas fa-books me-2"></i>
+              Manage Books
+            </button>
+            <button class="btn btn-outline-light">
+              <i class="fas fa-cog me-2"></i>
+              Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading) {
+  <div class="text-center py-5">
+    <div
+      class="spinner-border text-primary"
+      style="width: 3rem; height: 3rem"
+      role="status"
+    >
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading dashboard data...</p>
+  </div>
+  } @if (!isLoading) {
+  <div class="container-fluid py-4">
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+      <!-- Total Books -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div
+          class="card stats-card {{ getStatsCardClass('total') }} text-white"
+        >
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-grow-1">
+                <h6 class="card-title mb-0">Total Books</h6>
+                <h3 class="fw-bold mb-0">{{ totalBooks }}</h3>
+                <p class="small mb-0">All books in the system</p>
+              </div>
+              <div class="stats-icon">
+                <i class="fas {{ getStatsIcon('total') }} fa-2x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Available Books -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div
+          class="card stats-card {{
+            getStatsCardClass('available')
+          }} text-white"
+        >
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-grow-1">
+                <h6 class="card-title mb-0">Available Books</h6>
+                <h3 class="fw-bold mb-0">{{ availableBooks }}</h3>
+                <p class="small mb-0">Ready for borrowing</p>
+              </div>
+              <div class="stats-icon">
+                <i class="fas {{ getStatsIcon('available') }} fa-2x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Borrowed Books -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div
+          class="card stats-card {{ getStatsCardClass('borrowed') }} text-white"
+        >
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-grow-1">
+                <h6 class="card-title mb-0">Borrowed Books</h6>
+                <h3 class="fw-bold mb-0">{{ borrowedBooks }}</h3>
+                <p class="small mb-0">Currently borrowed</p>
+              </div>
+              <div class="stats-icon">
+                <i class="fas {{ getStatsIcon('borrowed') }} fa-2x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overdue Books -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div
+          class="card stats-card {{ getStatsCardClass('overdue') }} text-white"
+        >
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-grow-1">
+                <h6 class="card-title mb-0">Overdue Books</h6>
+                <h3 class="fw-bold mb-0">{{ overdueBooks }}</h3>
+                <p class="small mb-0">Not returned yet</p>
+              </div>
+              <div class="stats-icon">
+                <i class="fas {{ getStatsIcon('overdue') }} fa-2x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Members -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div
+          class="card stats-card {{ getStatsCardClass('members') }} text-white"
+        >
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-grow-1">
+                <h6 class="card-title mb-0">Total Members</h6>
+                <h3 class="fw-bold mb-0">{{ totalMembers }}</h3>
+                <p class="small mb-0">Registered members</p>
+              </div>
+              <div class="stats-icon">
+                <i class="fas {{ getStatsIcon('members') }} fa-2x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stats-card bg-secondary text-white">
+          <div class="card-body text-center">
+            <h6 class="card-title mb-3">Quick Actions</h6>
+            <div class="btn-group-vertical w-100">
+              <button class="btn btn-outline-light btn-sm mb-2">
+                <i class="fas fa-plus me-2"></i>
+                Add Book
+              </button>
+              <button class="btn btn-outline-light btn-sm">
+                <i class="fas fa-envelope me-2"></i>
+                Send Notification
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <ul class="nav nav-tabs nav-fill">
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              [class.active]="activeTab === 'all'"
+              (click)="onTabChange('all')"
+            >
+              <i class="fas fa-books me-2"></i>
+              All Borrowings
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              [class.active]="activeTab === 'overdue'"
+              (click)="onTabChange('overdue')"
+            >
+              <i class="fas fa-clock me-2"></i>
+              Overdue Books
+              <span class="badge bg-danger ms-2" *ngIf="overdueBooks > 0">
+                {{ overdueBooks }}
+              </span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              [class.active]="activeTab === 'statistics'"
+              (click)="onTabChange('statistics')"
+            >
+              <i class="fas fa-chart-bar me-2"></i>
+              Statistics
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+      <!-- All Borrowed Books -->
+      <div class="col-12" *ngIf="activeTab === 'all'">
+        <div class="card">
+          <div class="card-header bg-transparent">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-books me-2 text-primary"></i>
+              Book Borrowing Statistics
+            </h5>
+          </div>
+          <div class="card-body">
+            <div
+              class="table-responsive"
+              *ngIf="groupedBorrows.length > 0; else noData"
+            >
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Borrow Count</th>
+                    <th>Current Borrowers</th>
+                    <th>Borrow Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let group of groupedBorrows">
+                    <td>{{ group.bookTitle }}</td>
+                    <td>{{ group.totalBorrows }}</td>
+                    <td>
+                      <ul class="list-unstyled mb-0">
+                        <li *ngFor="let borrow of group.currentBorrows">
+                          {{ borrow.userName }}
+                          <span class="text-muted">
+                            ({{ borrow.borrowDate | date : "shortDate" }})
+                          </span>
+                        </li>
+                      </ul>
+                    </td>
+                    <td>
+                      <span
+                        class="badge"
+                        [ngClass]="{
+                          'bg-success': group.allReturned,
+                          'bg-warning': !group.allReturned && !group.hasOverdue,
+                          'bg-danger': group.hasOverdue
+                        }"
+                      >
+                        {{
+                          group.allReturned
+                            ? "Returned"
+                            : group.hasOverdue
+                            ? "Overdue"
+                            : "Borrowed"
+                        }}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-info me-2"
+                        (click)="sendReminder(group.bookId)"
+                        [disabled]="group.allReturned"
+                      >
+                        <i class="fas fa-envelope me-1"></i>
+                        Send Reminder
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noData>
+              <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <p class="mb-0">No current borrowings</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overdue Books -->
+      <div class="col-12" *ngIf="activeTab === 'overdue'">
+        <div class="card">
+          <div class="card-header bg-transparent">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-clock me-2 text-danger"></i>
+              Overdue Books
+            </h5>
+          </div>
+          <div class="card-body">
+            <div
+              class="table-responsive"
+              *ngIf="overdueBooksList.length > 0; else noOverdueBooks"
+            >
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Borrower</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Delay</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let book of overdueBooksList">
+                    <td>{{ book.bookName }}</td>
+                    <td>{{ book.userName }}</td>
+                    <td>{{ book.borrowDate | date : "mediumDate" }}</td>
+                    <td>{{ book.dueDate | date : "mediumDate" }}</td>
+                    <td class="text-danger">
+                      {{ calculateOverdueDays(book.dueDate) }} days
+                    </td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-warning me-2"
+                        (click)="sendOverdueNotification(book.id)"
+                      >
+                        <i class="fas fa-bell me-1"></i>
+                        Notify
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noOverdueBooks>
+              <div class="text-center py-5">
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <p class="mb-0">No overdue books</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistics -->
+      <div class="col-12" *ngIf="activeTab === 'statistics'">
+        <div class="row g-4">
+          <!-- Summary Cards -->
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">
+                  <i class="fas fa-book me-2"></i>
+                  Total Books
+                </h6>
+                <h3 class="card-title mb-0">{{ totalBooks }}</h3>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">
+                  <i class="fas fa-hand-holding-book me-2"></i>
+                  Active Borrowings
+                </h6>
+                <h3 class="card-title mb-0">{{ activeBorrows }}</h3>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">
+                  <i class="fas fa-clock me-2"></i>
+                  Overdue Books
+                </h6>
+                <h3 class="card-title mb-0">{{ overdueBooks }}</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Most Borrowed Books -->
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0">
+                  <i class="fas fa-chart-line me-2 text-primary"></i>
+                  Most Borrowed Books
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>Book</th>
+                        <th>Borrow Count</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let book of mostBorrowedBooks">
+                        <td>{{ book.bookTitle }}</td>
+                        <td>{{ book.borrowCount }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Statistics -->
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0">
+                  <i class="fas fa-calendar me-2 text-primary"></i>
+                  Monthly Statistics
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>Month</th>
+                        <th>Borrow Count</th>
+                        <th>Overdue</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let stat of monthlyStats">
+                        <td>{{ stat.month }}</td>
+                        <td>{{ stat.borrowCount }}</td>
+                        <td>{{ stat.overdueCount }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>

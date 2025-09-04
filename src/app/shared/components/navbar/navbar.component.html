@@ -1,0 +1,207 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+  <div class="container">
+    <!-- Logo -->
+    <a class="navbar-brand d-flex align-items-center" routerLink="/">
+      <div class="logo-container">
+        <i class="fas fa-book-open text-primary fs-2 me-2"></i>
+        <span class="brand-text">BookLending</span>
+      </div>
+    </a>
+
+    <!-- Mobile Toggle Button -->
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarNav"
+      [attr.aria-expanded]="false"
+      aria-controls="navbarNav"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <!-- Search Bar (Centered) -->
+      <div class="mx-auto position-relative search-container">
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0">
+            <i class="fas fa-search text-muted"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control border-start-0 search-input"
+            placeholder="Search for a book or author..."
+            [ngModel]="searchTerm"
+            (ngModelChange)="searchTerm = $event; onSearchInput($event)"
+            (focus)="showSearchResults = searchResults.length > 0"
+            (blur)="hideSearchResults()"
+          />
+
+          <!-- Loading Spinner -->
+          @if (isSearching) {
+          <span class="input-group-text bg-transparent border-start-0">
+            <div
+              class="spinner-border spinner-border-sm text-primary"
+              role="status"
+            >
+              <span class="visually-hidden">Searching...</span>
+            </div>
+          </span>
+          }
+        </div>
+
+        <!-- Search Results Dropdown -->
+        @if (showSearchResults && searchResults.length > 0) {
+        <div
+          class="search-results position-absolute w-100 bg-white shadow-lg rounded mt-1"
+        >
+          <div class="list-group border-0">
+            @for (book of searchResults; track book.id) {
+            <button
+              type="button"
+              class="list-group-item list-group-item-action border-0 hover-effect"
+              (click)="selectBook(book)"
+            >
+              <div class="d-flex align-items-center">
+                <img
+                  [src]="book.coverImageUrl"
+                  [alt]="book.name"
+                  class="search-book-cover me-3"
+                  onerror="this.src='assets/images/book-placeholder.jpg'"
+                />
+                <div class="flex-grow-1">
+                  <h6 class="mb-1 text-dark">{{ book.name }}</h6>
+                  <p class="mb-0 text-muted small">{{ book.author }}</p>
+                </div>
+                <span class="badge bg-primary rounded-pill"
+                  >{{ book.quantity }} available</span
+                >
+              </div>
+            </button>
+            }
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- Navigation Links -->
+      <ul class="navbar-nav ms-auto align-items-center">
+        <!-- For Visitors -->
+        @if (!isLoggedIn) {
+        <li class="nav-item me-2">
+          <button
+            class="btn btn-outline-primary rounded-pill px-4"
+            (click)="navigateToLogin()"
+          >
+            <i class="fas fa-sign-in-alt me-1"></i>
+            Login
+          </button>
+        </li>
+        <li class="nav-item">
+          <button
+            class="btn btn-primary rounded-pill px-4"
+            (click)="navigateToRegister()"
+          >
+            <i class="fas fa-user-plus me-1"></i>
+            Sign Up
+          </button>
+        </li>
+        }
+
+        <!-- For Logged-in Users -->
+        @if (isLoggedIn) {
+        <!-- Profile Dropdown -->
+        <li class="nav-item dropdown me-2">
+          <a
+            class="nav-link dropdown-toggle d-flex align-items-center profile-link"
+            href="#"
+            id="profileDropdown"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <div class="profile-avatar me-2">
+              <i class="fas fa-user-circle fs-4 text-primary"></i>
+            </div>
+            <span class="d-none d-lg-inline">{{ currentUser?.username }}</span>
+          </a>
+
+          <ul
+            class="dropdown-menu dropdown-menu-end shadow-lg border-0 profile-dropdown"
+          >
+            <li class="dropdown-header">
+              <div class="d-flex align-items-center">
+                <i class="fas fa-user-circle fs-3 text-primary me-2"></i>
+                <div>
+                  <div class="fw-bold">{{ currentUser?.username }}</div>
+                  <div class="text-muted small">{{ currentUser?.email }}</div>
+                </div>
+              </div>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+
+            <!-- For Members -->
+            @if (isMember) {
+            <li>
+              <a class="dropdown-item" routerLink="/member/profile">
+                <i class="fas fa-user me-2"></i>
+                Profile
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/member/borrowed-books">
+                <i class="fas fa-book me-2"></i>
+                My Borrowed Books
+              </a>
+            </li>
+            }
+
+            <!-- For Admin -->
+            @if (isAdmin) {
+            <li>
+              <a class="dropdown-item" routerLink="/admin/dashboard">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/admin/books">
+                <i class="fas fa-books me-2"></i>
+                Manage Books
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/admin/overdue-books">
+                <i class="fas fa-clock me-2"></i>
+                Overdue Books
+              </a>
+            </li>
+            }
+
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <button class="dropdown-item text-danger" (click)="logout()">
+                <i class="fas fa-sign-out-alt me-2"></i>
+                Logout
+              </button>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Quick Actions -->
+        @if (isAdmin) {
+        <li class="nav-item">
+          <button
+            class="btn btn-success rounded-pill"
+            routerLink="/admin/books"
+          >
+            <i class="fas fa-books me-1"></i>
+            Manage Books
+          </button>
+        </li>
+        } }
+      </ul>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,145 @@
+.book-details-container {
+  min-height: 70vh;
+  
+  .book-cover-container {
+    .book-cover {
+      max-height: 400px;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+      
+      &:hover {
+        transform: scale(1.02);
+      }
+    }
+    
+    .badge {
+      font-size: 1.1rem;
+      padding: 0.5rem 1rem;
+    }
+    
+    .btn {
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+    }
+  }
+  
+  .book-info {
+    .book-title {
+      color: #4e73df;
+      line-height: 1.2;
+    }
+    
+    .book-meta {
+      background: linear-gradient(135deg, #f8f9fc 0%, #eaecf4 100%);
+      padding: 1.5rem;
+      border-radius: 15px;
+      
+      p {
+        margin-bottom: 0.5rem;
+        
+        i {
+          width: 20px;
+        }
+      }
+    }
+    
+    .book-description {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+      
+      h4 {
+        font-weight: 700;
+      }
+      
+      p {
+        line-height: 1.8;
+        font-size: 1.1rem;
+      }
+    }
+    
+    .book-actions {
+      .btn {
+        border-radius: 8px;
+        padding: 0.75rem 1.5rem;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          transform: translateY(-2px);
+        }
+      }
+    }
+  }
+  
+  .alert {
+    border-radius: 10px;
+    border: none;
+    
+    .btn-close {
+      padding: 0.75rem;
+    }
+  }
+}
+
+.breadcrumb {
+  background: transparent;
+  padding: 0;
+  
+  .breadcrumb-item {
+    a {
+      color: #4e73df;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      
+      &:hover {
+        color: #224abe;
+        text-decoration: underline;
+      }
+    }
+    
+    &.active {
+      color: #6c757d;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .book-details-container {
+    .book-cover-container {
+      .book-cover {
+        max-height: 300px;
+      }
+    }
+    
+    .book-info {
+      .book-title {
+        font-size: 2rem;
+      }
+      
+      .book-meta {
+        padding: 1rem;
+        
+        .row {
+          > div {
+            margin-bottom: 1rem;
+          }
+        }
+      }
+      
+      .book-description {
+        padding: 1.5rem;
+        
+        p {
+          font-size: 1rem;
+        }
+      }
+    }
+  }
+}

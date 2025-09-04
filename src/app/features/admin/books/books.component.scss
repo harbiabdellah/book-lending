@@ -1,0 +1,166 @@
+.admin-books {
+  min-height: 100vh;
+  background-color: #f8f9fc;
+
+  .dashboard-header {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    margin-bottom: 2rem;
+  }
+
+  .search-box {
+    .input-group {
+      .form-control {
+        border-radius: 25px 0 0 25px;
+        border: 2px solid #e3e6f0;
+        padding: 0.75rem 1.5rem;
+        
+        &:focus {
+          border-color: #4e73df;
+          box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        }
+      }
+      
+      .input-group-text {
+        border-radius: 0 25px 25px 0;
+        border: 2px solid #e3e6f0;
+        border-left: none;
+        background: white;
+        
+        i {
+          color: #4e73df;
+        }
+      }
+    }
+  }
+
+  .stats-badge {
+    border: 2px solid #e3e6f0;
+  }
+
+  .card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    
+    .card-header {
+      padding: 1.5rem;
+      border: none;
+      background: linear-gradient(135deg, #f8f9fc 0%, #eaecf4 100%);
+      
+      .card-title {
+        font-weight: 700;
+        color: #4e73df;
+        margin: 0;
+      }
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+    }
+  }
+
+  .form-control {
+    border-radius: 8px;
+    border: 2px solid #e3e6f0;
+    padding: 0.75rem 1rem;
+    
+    &:focus {
+      border-color: #4e73df;
+      box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    }
+    
+    &.is-invalid {
+      border-color: #e74a3b;
+    }
+  }
+
+  .form-actions {
+    padding-top: 1rem;
+    border-top: 1px solid #eaecf4;
+    margin-top: 1rem;
+  }
+
+  .table {
+    margin-bottom: 0;
+    
+    th {
+      font-weight: 700;
+      color: #4e73df;
+      border-bottom: 2px solid #4e73df;
+      padding: 1rem;
+      background: linear-gradient(135deg, #f8f9fc 0%, #eaecf4 100%);
+    }
+    
+    td {
+      padding: 1rem;
+      vertical-align: middle;
+      border-color: #eaecf4;
+    }
+    
+    tbody tr {
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background-color: #f8f9fc;
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  .book-thumb {
+    width: 50px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .badge {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+  }
+
+  .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: translateY(-1px);
+    }
+    
+    &.btn-sm {
+      padding: 0.25rem 0.5rem;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-books {
+    .table-responsive {
+      overflow-x: auto;
+      
+      .table {
+        font-size: 0.9rem;
+        
+        th, td {
+          padding: 0.75rem 0.5rem;
+        }
+        
+        .book-thumb {
+          width: 40px;
+          height: 60px;
+        }
+      }
+    }
+    
+    .dashboard-header {
+      text-align: center;
+      
+      .btn {
+        margin-top: 1rem;
+      }
+    }
+  }
+}

@@ -1,0 +1,264 @@
+<div class="overdue-books">
+  <!-- Header -->
+  <div class="dashboard-header bg-warning text-dark py-4">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h1 class="display-5 fw-bold mb-2">
+            <i class="fas fa-clock me-3"></i>
+            الكتب المتأخرة في الإرجاع
+          </h1>
+          <p class="lead mb-0">
+            إدارة ومتابعة الكتب التي لم يتم إرجاعها في الموعد المحدد
+          </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <button
+            class="btn btn-dark"
+            (click)="sendRemindersToAll()"
+            [disabled]="getValidRecords().length === 0"
+          >
+            <i class="fas fa-bell me-2"></i>
+            إرسال تذكير للجميع
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading & Error States -->
+  @if (isLoading) {
+  <div class="text-center py-5">
+    <div
+      class="spinner-border text-warning"
+      style="width: 3rem; height: 3rem"
+      role="status"
+    >
+      <span class="visually-hidden">جاري التحميل...</span>
+    </div>
+    <p class="mt-3 text-muted">جاري تحميل الكتب المتأخرة...</p>
+  </div>
+  } @if (errorMessage) {
+  <div class="container py-4">
+    <div class="alert alert-danger" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i>
+      {{ errorMessage }}
+      <button
+        class="btn btn-outline-danger btn-sm float-end"
+        (click)="loadOverdueBooks()"
+      >
+        <i class="fas fa-sync-alt me-1"></i>
+        إعادة المحاولة
+      </button>
+    </div>
+  </div>
+  } @if (!isLoading) {
+  <div class="container-fluid py-4">
+    <!-- Statistics -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="alert alert-warning">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="text-center">
+                <h3 class="fw-bold text-warning mb-1">
+                  {{ getValidRecords().length }}
+                </h3>
+                <p class="mb-0">كتاب متأخر</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="text-center">
+                <h3 class="fw-bold text-danger mb-1">
+                  {{ getCriticalOverdueCount() }}
+                </h3>
+                <p class="mb-0">تأخر أكثر من أسبوع</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="text-center">
+                <h3 class="fw-bold text-dark mb-1">
+                  {{ getUniqueUsers().length }}
+                </h3>
+                <p class="mb-0">عضو متأخر</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overdue Books Table -->
+    <div class="card">
+      <div class="card-body p-0">
+        @if (getValidRecords().length > 0) {
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-warning">
+              <tr>
+                <th>العضو</th>
+                <th>الكتاب</th>
+                <th>تاريخ الاستعارة</th>
+                <th>موعد الإرجاع</th>
+                <th>أيام التأخير</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (record of getValidRecords(); track record.id) {
+              <tr class="align-middle">
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div class="user-avatar me-3">
+                      <i class="fas fa-user-circle fa-2x text-primary"></i>
+                    </div>
+                    <div>
+                      <strong>{{
+                        record.userName || record.user?.username
+                      }}</strong>
+                      <br />
+                      <small class="text-muted">{{ record.user?.email }}</small>
+                      @if (record.user?.phoneNumber) {
+                      <br />
+                      <small class="text-muted">{{
+                        record.user?.phoneNumber
+                      }}</small>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <img
+                      [src]="
+                        record.coverImageUrl ||
+                        record.book?.coverImageUrl ||
+                        'assets/images/book-placeholder.jpg'
+                      "
+                      [alt]="record.bookName || record.book?.name || 'كتاب'"
+                      class="book-thumb me-3"
+                      (error)="
+                        $any($event.target).src =
+                          'assets/images/book-placeholder.jpg'
+                      "
+                    />
+                    <div>
+                      <strong>{{
+                        record.bookName || record.book?.name
+                      }}</strong>
+                      <br />
+                      <small class="text-muted">{{
+                        record.author || record.book?.author
+                      }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ record.borrowDate | date : "shortDate" }}</td>
+                <td>{{ record.dueDate | date : "shortDate" }}</td>
+                <td>
+                  @let daysOverdue = getDaysOverdue(record.dueDate);
+                  <span class="badge {{ getOverdueBadgeClass(daysOverdue) }}">
+                    {{ daysOverdue }} يوم
+                  </span>
+                </td>
+                <td>
+                  <span class="badge bg-danger">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    متأخر
+                  </span>
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <button
+                      class="btn btn-outline-warning"
+                      (click)="sendReminder(record)"
+                      [disabled]="selectedRecord?.id === record.id"
+                    >
+                      @if (selectedRecord?.id === record.id) {
+                      <span
+                        class="spinner-border spinner-border-sm me-1"
+                        role="status"
+                      ></span>
+                      } @else {
+                      <i class="fas fa-bell me-1"></i>
+                      } تذكير
+                    </button>
+                    <button class="btn btn-outline-info">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+        <div class="text-center py-5">
+          <i class="fas fa-check-circle text-success fa-4x mb-3"></i>
+          <h4 class="text-success">لا توجد كتب متأخرة</h4>
+          <p class="text-muted mb-4">جميع الكتب تم إرجاعها في الوقت المحدد</p>
+          <button class="btn btn-outline-warning" routerLink="/admin/dashboard">
+            <i class="fas fa-arrow-right me-2"></i>
+            العودة للوحة التحكم
+          </button>
+        </div>
+        }
+      </div>
+    </div>
+
+    <!-- Additional Actions -->
+    @if (getValidRecords().length > 0) {
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-transparent border-0">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-chart-bar me-2 text-info"></i>
+              إحصائيات التأخير
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row text-center">
+              <div class="col-md-3">
+                <div class="stat-item">
+                  <div class="stat-number text-warning fw-bold">
+                    {{ getAverageOverdueDays() }}
+                  </div>
+                  <div class="stat-label">متوسط أيام التأخير</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-item">
+                  <div class="stat-number text-danger fw-bold">
+                    {{ getMaxOverdueDays() }}
+                  </div>
+                  <div class="stat-label">أقصى تأخير</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-item">
+                  <div class="stat-number text-success fw-bold">
+                    {{ getUsersWithMultipleOverdue().length }}
+                  </div>
+                  <div class="stat-label">أعضاء متأخرون متعددون</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-item">
+                  <div class="stat-number text-primary fw-bold">
+                    {{ getTotalOverdueDays() }}
+                  </div>
+                  <div class="stat-label">إجمالي أيام التأخير</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  }
+</div>

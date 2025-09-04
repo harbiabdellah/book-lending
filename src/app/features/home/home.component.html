@@ -1,0 +1,393 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero-section position-relative overflow-hidden">
+    <div class="hero-background"></div>
+    <div class="container">
+      <div class="row align-items-center min-vh-50">
+        <div class="col-lg-6">
+          <div class="hero-content fade-in-up">
+            <h1 class="display-4 fw-bold text-white mb-4">
+              Welcome to
+              <span class="text-warning">BookLending</span>
+            </h1>
+            <p class="lead text-white-50 mb-4">
+              Discover a world of knowledge and creativity. Borrow your favorite
+              books and enjoy a unique reading experience.
+            </p>
+
+            <div class="hero-actions">
+              @if (!isLoggedIn) {
+              <button
+                class="btn btn-warning btn-lg rounded-pill me-3 hero-btn"
+                routerLink="/auth/register"
+              >
+                <i class="fas fa-rocket me-2"></i>
+                Start Your Journey
+              </button>
+              <button
+                class="btn btn-outline-light btn-lg rounded-pill hero-btn"
+                routerLink="/auth/login"
+              >
+                <i class="fas fa-sign-in-alt me-2"></i>
+                Login
+              </button>
+              } @if (isLoggedIn) {
+              <div class="welcome-message">
+                <h3 class="text-warning mb-3">
+                  <i class="fas fa-star me-2"></i>
+                  Welcome {{ currentUser?.username }}!
+                </h3>
+                @if (isMember) {
+                <button
+                  class="btn btn-warning btn-lg rounded-pill me-3 hero-btn"
+                  routerLink="/member/profile"
+                >
+                  <i class="fas fa-user me-2"></i>
+                  My Profile
+                </button>
+                } @if (authService.isAdmin()) {
+                <button
+                  class="btn btn-success btn-lg rounded-pill hero-btn"
+                  routerLink="/admin/dashboard"
+                >
+                  <i class="fas fa-tachometer-alt me-2"></i>
+                  Dashboard
+                </button>
+                }
+              </div>
+              }
+            </div>
+
+            <!-- Statistics -->
+            <div class="hero-stats mt-5">
+              <div class="row text-center">
+                <div class="col-4">
+                  <div class="stat-item">
+                    <i class="fas fa-books fs-2 text-warning mb-2"></i>
+                    <h4 class="text-white">{{ totalBooks }}</h4>
+                    <p class="text-white-50 small">Available Books</p>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="stat-item">
+                    <i class="fas fa-users fs-2 text-warning mb-2"></i>
+                    <h4 class="text-white">500+</h4>
+                    <p class="text-white-50 small">Active Members</p>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="stat-item">
+                    <i class="fas fa-bookmark fs-2 text-warning mb-2"></i>
+                    <h4 class="text-white">1000+</h4>
+                    <p class="text-white-50 small">Borrowing Operations</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Books Carousel -->
+        @if (featuredBooks.length > 0) {
+        <div class="col-lg-6">
+          <div class="featured-carousel">
+            <div class="carousel-container">
+              @for (book of featuredBooks; track book.id; let i = $index) {
+              <div class="carousel-slide" [class.active]="i === currentSlide">
+                <div class="book-showcase">
+                  <div class="book-cover-wrapper">
+                    <img
+                      [src]="book.coverImageUrl"
+                      [alt]="book.name"
+                      class="book-cover"
+                      onerror="this.src='assets/images/book-placeholder.jpg'"
+                    />
+                    <div class="book-glow"></div>
+                  </div>
+                  <div class="book-info">
+                    <h5 class="text-white mb-2">{{ book.name }}</h5>
+                    <p class="text-white-50 mb-3">{{ book.author }}</p>
+                    <button
+                      class="btn btn-outline-warning btn-sm rounded-pill"
+                      (click)="viewBookDetails(book.id)"
+                    >
+                      <i class="fas fa-eye me-1"></i>
+                      View Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+              }
+
+              <!-- Navigation Arrows -->
+              <button class="carousel-btn prev" (click)="prevSlide()">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button class="carousel-btn next" (click)="nextSlide()">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+
+              <!-- Dots Indicator -->
+              <div class="carousel-indicators">
+                @for (book of featuredBooks; track book.id; let i = $index) {
+                <button
+                  class="dot"
+                  [class.active]="i === currentSlide"
+                  (click)="goToSlide(i)"
+                ></button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    <!-- Floating Elements -->
+    <div class="floating-elements">
+      <div class="floating-book floating-1">
+        <i class="fas fa-book"></i>
+      </div>
+      <div class="floating-book floating-2">
+        <i class="fas fa-bookmark"></i>
+      </div>
+      <div class="floating-book floating-3">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- Books Section -->
+  <section class="books-section py-5">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <h2 class="section-title">
+          <i class="fas fa-books me-3"></i>
+          Our Digital Library
+        </h2>
+        <p class="section-subtitle text-muted">
+          Discover our diverse collection of books in all fields
+        </p>
+      </div>
+
+      <!-- Loading State -->
+      @if (isLoading) {
+      <div class="text-center py-5">
+        <div
+          class="spinner-border text-primary"
+          style="width: 3rem; height: 3rem"
+          role="status"
+        >
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Loading books...</p>
+      </div>
+      }
+
+      <!-- Books Grid -->
+      @if (!isLoading && books.length > 0) {
+      <div class="row g-4">
+        @for (book of books; track book.id; let i = $index) {
+        <div class="col-xl-3 col-lg-4 col-md-6">
+          <div class="book-card" [style.animation-delay]="i * 0.1 + 's'">
+            <div class="book-cover-container">
+              <img
+                [src]="book.coverImageUrl"
+                [alt]="book.name"
+                class="book-cover"
+                onerror="this.src='assets/images/book-placeholder.jpg'"
+              />
+
+              <!-- Availability Badge -->
+              <div
+                class="availability-badge"
+                [class.available]="book.quantity > 0"
+                [class.unavailable]="book.quantity === 0"
+              >
+                <i
+                  class="fas"
+                  [class.fa-check-circle]="book.quantity > 0"
+                  [class.fa-times-circle]="book.quantity === 0"
+                ></i>
+                {{ book.quantity > 0 ? "Available" : "Not Available" }}
+              </div>
+
+              <!-- Quick Actions Overlay -->
+              <div class="book-overlay">
+                <div class="book-actions">
+                  <button
+                    class="btn btn-light btn-sm rounded-circle me-2"
+                    (click)="viewBookDetails(book.id)"
+                    title="View Details"
+                  >
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  @if (isMember && book.quantity > 0) {
+                  <button
+                    class="btn btn-primary btn-sm rounded-circle"
+                    (click)="borrowBook(book)"
+                    title="Borrow"
+                  >
+                    <i class="fas fa-book-reader"></i>
+                  </button>
+                  } @if (!isLoggedIn) {
+                  <button
+                    class="btn btn-warning btn-sm rounded-circle"
+                    routerLink="/auth/login"
+                    title="Login to Borrow"
+                  >
+                    <i class="fas fa-sign-in-alt"></i>
+                  </button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="book-info">
+              <h5 class="book-title">{{ book.name }}</h5>
+              <p class="book-author">
+                <i class="fas fa-user-edit me-1"></i>
+                {{ book.author }}
+              </p>
+              <p class="book-year">
+                <i class="fas fa-calendar me-1"></i>
+                {{ book.publishedYear }}
+              </p>
+
+              <div class="book-meta">
+                <span class="quantity-info">
+                  <i class="fas fa-layer-group me-1"></i>
+                  {{ book.quantity }} copies available
+                </span>
+              </div>
+
+              <div class="book-actions-bottom mt-3">
+                <button
+                  class="btn btn-outline-primary btn-sm me-2"
+                  (click)="viewBookDetails(book.id)"
+                >
+                  <i class="fas fa-info-circle me-1"></i>
+                  Details
+                </button>
+
+                @if (isLoggedIn && isMember) { @if (book.quantity > 0) {
+                <button
+                  class="btn btn-success btn-sm"
+                  (click)="borrowBook(book)"
+                >
+                  <i class="fas fa-book-reader me-1"></i>
+                  Borrow
+                </button>
+                } @else {
+                <button class="btn btn-secondary btn-sm" disabled>
+                  <i class="fas fa-times me-1"></i>
+                  Not Available
+                </button>
+                } } @if (!isLoggedIn) {
+                <button class="btn btn-primary btn-sm" routerLink="/auth/login">
+                  <i class="fas fa-sign-in-alt me-1"></i>
+                  Login
+                </button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+
+      <!-- No Books Message -->
+      @if (!isLoading && books.length === 0) {
+      <div class="text-center py-5">
+        <i class="fas fa-book-open text-muted" style="font-size: 5rem"></i>
+        <h3 class="mt-3 text-muted">No books available at the moment</h3>
+        <p class="text-muted">Please check back later</p>
+      </div>
+      }
+
+      <!-- Pagination -->
+      @if (totalPages > 1) {
+      <nav aria-label="Book pages" class="mt-5">
+        <ul class="pagination justify-content-center">
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            @if (currentPage > 1) {
+            <a class="page-link" (click)="onPageChange(currentPage - 1)">
+              <i class="fas fa-chevron-right"></i>
+            </a>
+            }
+          </li>
+
+          @for (page of [].constructor(totalPages); track page; let i = $index)
+          {
+          <li class="page-item" [class.active]="i + 1 === currentPage">
+            <a class="page-link" (click)="onPageChange(i + 1)">{{ i + 1 }}</a>
+          </li>
+          }
+
+          <li class="page-item" [class.disabled]="currentPage === totalPages">
+            @if (currentPage < totalPages) {
+            <a class="page-link" (click)="onPageChange(currentPage + 1)">
+              <i class="fas fa-chevron-left"></i>
+            </a>
+            }
+          </li>
+        </ul>
+      </nav>
+      }
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section py-5 bg-light">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <h2 class="section-title">
+          <i class="fas fa-star me-3"></i>
+          Why Choose BookLending?
+        </h2>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+          <div class="feature-card text-center">
+            <div class="feature-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <h4>Quick Borrowing</h4>
+            <p class="text-muted">
+              Borrow your favorite books with one click and enjoy a full week of
+              reading.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="feature-card text-center">
+            <div class="feature-icon">
+              <i class="fas fa-search"></i>
+            </div>
+            <h4>Smart Search</h4>
+            <p class="text-muted">
+              Easily search for books by title or author with instant results.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="feature-card text-center">
+            <div class="feature-icon">
+              <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h4>Responsive Experience</h4>
+            <p class="text-muted">
+              Use the platform from any device - computer, tablet, or mobile
+              phone with ease.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

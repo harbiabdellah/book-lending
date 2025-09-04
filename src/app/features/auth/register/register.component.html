@@ -1,0 +1,157 @@
+<div class="auth-container">
+  <div class="row min-vh-100 align-items-center justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="card auth-card shadow-lg">
+        <div class="card-body p-5">
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <div class="auth-icon mb-3">
+              <i class="fas fa-user-plus text-primary fs-1"></i>
+            </div>
+            <h2 class="auth-title">Create New Account</h2>
+            <p class="text-muted">Fill in the following details to create your account</p>
+          </div>
+
+          <!-- Register Form -->
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <!-- Username -->
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input
+                type="text"
+                class="form-control"
+                id="username"
+                formControlName="username"
+                placeholder="Enter your username"
+                [class.is-invalid]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched">
+              @if (registerForm.get('username')?.invalid && registerForm.get('username')?.touched) {
+                <div class="invalid-feedback">
+                  @if (registerForm.get('username')?.errors?.['required']) {
+                    <div>Username is required</div>
+                  }
+                  @if (registerForm.get('username')?.errors?.['minlength']) {
+                    <div>Username must be at least 3 characters</div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                formControlName="email"
+                placeholder="Enter your email"
+                [class.is-invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+              @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+                <div class="invalid-feedback">
+                  @if (registerForm.get('email')?.errors?.['required']) {
+                    <div>Email is required</div>
+                  }
+                  @if (registerForm.get('email')?.errors?.['email']) {
+                    <div>Invalid email format</div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <div class="input-group">
+                <input
+                  [type]="showPassword ? 'text' : 'password'"
+                  class="form-control"
+                  id="password"
+                  formControlName="password"
+                  placeholder="Enter your password"
+                  [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+                <button 
+                  class="btn btn-outline-secondary" 
+                  type="button" 
+                  (click)="togglePasswordVisibility()"
+                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                  <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                </button>
+              </div>
+              @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+                <div class="invalid-feedback">
+                  @if (registerForm.get('password')?.errors?.['required']) {
+                    <div>Password is required</div>
+                  }
+                  @for (error of passwordErrors; track error) {
+                    <div>{{ error }}</div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Phone Number -->
+            <div class="mb-4">
+              <label for="phoneNumber" class="form-label">Phone Number</label>
+              <input
+                type="tel"
+                class="form-control"
+                id="phoneNumber"
+                formControlName="phoneNumber"
+                placeholder="Enter phone number (e.g., +201234567890)"
+                [class.is-invalid]="registerForm.get('phoneNumber')?.invalid && registerForm.get('phoneNumber')?.touched">
+              @if (registerForm.get('phoneNumber')?.invalid && registerForm.get('phoneNumber')?.touched) {
+                <div class="invalid-feedback">
+                  @if (registerForm.get('phoneNumber')?.errors?.['required']) {
+                    <div>Phone number is required</div>
+                  }
+                  @if (registerForm.get('phoneNumber')?.errors?.['pattern']) {
+                    <div>Invalid phone number format. Please use international format like +201234567890</div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Error Messages -->
+            @if (errorMessages.length > 0) {
+              <div class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                @for (error of errorMessages; track error) {
+                  <div>{{ error }}</div>
+                }
+              </div>
+            }
+
+            <!-- Success Message -->
+            @if (successMessage) {
+              <div class="alert alert-success" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                {{ successMessage }}
+              </div>
+            }
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              class="btn btn-primary w-100 py-2 mb-3"
+              [disabled]="registerForm.invalid || isLoading">
+              @if (isLoading) {
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              }
+              Create Account
+            </button>
+
+            <!-- Login Link -->
+            <div class="text-center">
+              <p class="mb-0">
+                Already have an account? 
+                <a routerLink="/auth/login" class="text-primary text-decoration-none">
+                  Login
+                </a>
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
