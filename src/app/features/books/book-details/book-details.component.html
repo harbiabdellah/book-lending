@@ -40,16 +40,25 @@
             </span>
           </div>
 
-          <!-- Borrow Button -->
-          <button *ngIf="canBorrow" 
-                  class="btn btn-primary btn-lg w-100 mt-3"
-                  (click)="borrowBook()"
-                  [disabled]="isBorrowing">
-            <span *ngIf="isBorrowing" class="spinner-border spinner-border-sm me-2" role="status"></span>
-            <i *ngIf="!isBorrowing" class="fas fa-book-reader me-2"></i>
-            Borrow Book
-          </button>
+<!-- Borrow Button -->
+<button *ngIf="canBorrow && !isBookBorrowedByUser" 
+        class="btn btn-primary btn-lg w-100 mt-3"
+        (click)="borrowBook()"
+        [disabled]="isBorrowing">
+  <span *ngIf="isBorrowing" class="spinner-border spinner-border-sm me-2" role="status"></span>
+  <i *ngIf="!isBorrowing" class="fas fa-book-reader me-2"></i>
+  Borrow Book
+</button>
 
+<!-- Return Button -->
+<button *ngIf="canReturn && isBookBorrowedByUser" 
+        class="btn btn-success btn-lg w-100 mt-3"
+        (click)="returnBook()"
+        [disabled]="isReturning">
+  <span *ngIf="isReturning" class="spinner-border spinner-border-sm me-2" role="status"></span>
+  <i *ngIf="!isReturning" class="fas fa-undo me-2"></i>
+  Return Book
+</button>
           <!-- Login to Borrow -->
           <button *ngIf="!authService.isLoggedIn() && isAvailable" 
                   class="btn btn-outline-primary btn-lg w-100 mt-3"
@@ -57,6 +66,12 @@
             <i class="fas fa-sign-in-alt me-2"></i>
             Login to Borrow
           </button>
+
+          <!-- Already borrowed message -->
+          <div *ngIf="isBookBorrowedByUser" class="alert alert-info mt-3">
+            <i class="fas fa-info-circle me-2"></i>
+            You have borrowed this book
+          </div>
 
           <!-- Not a member warning -->
           <div *ngIf="authService.isLoggedIn() && !authService.isMember()" class="alert alert-warning mt-3">
@@ -124,15 +139,11 @@
           <!-- Action Buttons -->
           <div class="book-actions mt-4">
             <button class="btn btn-outline-secondary me-2" (click)="goBack()">
-              <i class="fas fa-arrow-right me-2"></i>
+              <i class="fas fa-arrow-left me-2"></i>
               Back to Library
             </button>
 
-            <!-- Admin buttons -->
-            <button *ngIf="authService.isAdmin()" class="btn btn-outline-warning me-2" (click)="openEditForm(book)">
-              <i class="fas fa-edit me-2"></i>
-              Edit Book
-            </button>
+
             <button *ngIf="authService.isAdmin()" class="btn btn-outline-danger" (click)="deleteBook(book)">
               <i class="fas fa-trash me-2"></i>
               Delete Book
@@ -153,7 +164,7 @@
         <h2 class="text-muted mt-3">Book Not Found</h2>
         <p class="text-muted mb-4">The requested book was not found</p>
         <button class="btn btn-primary" routerLink="/books">
-          <i class="fas fa-arrow-right me-2"></i>
+          <i class="fas fa-arrow-left me-2"></i>
           Back to Library
         </button>
       </div>

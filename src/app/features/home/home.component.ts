@@ -7,7 +7,6 @@ import { AuthService } from '../../core/services/auth.service';
 import { Book } from '../../core/models/book.model';
 import { User } from '../../core/models/user.model';
 
-
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -123,12 +122,29 @@ export class HomeComponent implements OnInit, OnDestroy {
     }, 5000);
   }
 
+  // Navigation functions for profile and dashboard
+  navigateToProfile(): void {
+    if (this.isMember) {
+      this.router.navigate(['/member/profile']);
+    }
+  }
+
+  navigateToDashboard(): void {
+    if (this.isAdmin) {
+      this.router.navigate(['/admin/dashboard']);
+    }
+  }
+
   get isLoggedIn(): boolean {
     return this.authService.isLoggedIn();
   }
 
   get isMember(): boolean {
     return this.authService.isMember();
+  }
+
+  get isAdmin(): boolean {
+    return this.authService.isAdmin();
   }
 
   get totalPages(): number {

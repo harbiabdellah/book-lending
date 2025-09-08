@@ -32,9 +32,9 @@
             type="text"
             class="form-control border-start-0 search-input"
             placeholder="Search for a book or author..."
-            [ngModel]="searchTerm"
-            (ngModelChange)="searchTerm = $event; onSearchInput($event)"
-            (focus)="showSearchResults = searchResults.length > 0"
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange($event)"
+            (focus)="showSearchResults = searchResults.length > 0 || searchTerm.length > 0"
             (blur)="hideSearchResults()"
           />
 
@@ -52,16 +52,17 @@
         </div>
 
         <!-- Search Results Dropdown -->
-        @if (showSearchResults && searchResults.length > 0) {
+        @if (showSearchResults && (searchResults.length > 0 || isSearching)) {
         <div
           class="search-results position-absolute w-100 bg-white shadow-lg rounded mt-1"
         >
           <div class="list-group border-0">
+            <!-- نتائج البحث -->
             @for (book of searchResults; track book.id) {
             <button
               type="button"
               class="list-group-item list-group-item-action border-0 hover-effect"
-              (click)="selectBook(book)"
+              (mousedown)="selectBook(book)"
             >
               <div class="d-flex align-items-center">
                 <img
@@ -79,6 +80,14 @@
                 >
               </div>
             </button>
+            }
+            
+            <!-- حالة عدم وجود نتائج -->
+            @if (!isSearching && searchResults.length === 0 && searchTerm.length > 0) {
+            <div class="list-group-item text-center text-muted py-3">
+              <i class="fas fa-search fa-lg mb-2"></i>
+              <p class="mb-0">No books found</p>
+            </div>
             }
           </div>
         </div>
@@ -149,12 +158,6 @@
                 Profile
               </a>
             </li>
-            <li>
-              <a class="dropdown-item" routerLink="/member/borrowed-books">
-                <i class="fas fa-book me-2"></i>
-                My Borrowed Books
-              </a>
-            </li>
             }
 
             <!-- For Admin -->
@@ -163,18 +166,6 @@
               <a class="dropdown-item" routerLink="/admin/dashboard">
                 <i class="fas fa-tachometer-alt me-2"></i>
                 Dashboard
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" routerLink="/admin/books">
-                <i class="fas fa-books me-2"></i>
-                Manage Books
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" routerLink="/admin/overdue-books">
-                <i class="fas fa-clock me-2"></i>
-                Overdue Books
               </a>
             </li>
             }
@@ -189,18 +180,7 @@
           </ul>
         </li>
 
-        <!-- Quick Actions -->
-        @if (isAdmin) {
-        <li class="nav-item">
-          <button
-            class="btn btn-success rounded-pill"
-            routerLink="/admin/books"
-          >
-            <i class="fas fa-books me-1"></i>
-            Manage Books
-          </button>
-        </li>
-        } }
+        <!-- Quick Actions -->}
       </ul>
     </div>
   </div>

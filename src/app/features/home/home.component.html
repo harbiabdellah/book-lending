@@ -40,15 +40,15 @@
                 @if (isMember) {
                 <button
                   class="btn btn-warning btn-lg rounded-pill me-3 hero-btn"
-                  routerLink="/member/profile"
+                  (click)="navigateToProfile()"
                 >
                   <i class="fas fa-user me-2"></i>
                   My Profile
                 </button>
-                } @if (authService.isAdmin()) {
+                } @if (isAdmin) {
                 <button
                   class="btn btn-success btn-lg rounded-pill hero-btn"
-                  routerLink="/admin/dashboard"
+                  (click)="navigateToDashboard()"
                 >
                   <i class="fas fa-tachometer-alt me-2"></i>
                   Dashboard

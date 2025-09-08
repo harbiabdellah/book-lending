@@ -6,6 +6,7 @@ import { BookService } from '../../../core/services/book.service';
 import { BorrowService } from '../../../core/services/borrow.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Book } from '../../../core/models/book.model';
+import { BorrowRecord } from '../../../core/models/borrow.model';
 
 @Component({
   selector: 'app-book-details',
@@ -18,8 +19,12 @@ export class BookDetailsComponent implements OnInit, OnDestroy {
   book: Book | null = null;
   isLoading = true;
   isBorrowing = false;
+  isReturning = false;
   errorMessage = '';
   successMessage = '';
+  userBorrowedBooks: BorrowRecord[] = [];
+  isBookBorrowedByUser = false;
+  currentBorrowRecord: BorrowRecord | null = null;
 
   private destroy$ = new Subject<void>();
 
@@ -33,6 +38,10 @@ export class BookDetailsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadBookDetails();
+    if (this.authService.isLoggedIn() && this.authService.isMember()) {
+      this.loadUserBorrowedBooks();
+    }
+    
   }
 
   ngOnDestroy(): void {
@@ -55,6 +64,7 @@ export class BookDetailsComponent implements OnInit, OnDestroy {
         next: (book) => {
           this.book = book;
           this.isLoading = false;
+          this.checkIfBookBorrowed();
         },
         error: (error) => {
           console.error('Error loading book:', error);
@@ -62,6 +72,36 @@ export class BookDetailsComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         }
       });
+  }
+
+  private loadUserBorrowedBooks(): void {
+    const currentUser = this.authService.getCurrentUser();
+    if (currentUser?.id) {
+      this.borrowService.getMemberNotReturnedBooks(currentUser.id)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (books) => {
+            this.userBorrowedBooks = books;
+            this.checkIfBookBorrowed();
+          },
+          error: (error) => {
+            console.error('Error loading user borrowed books:', error);
+          }
+        });
+    }
+  }
+
+  private checkIfBookBorrowed(): void {
+    if (this.book && this.userBorrowedBooks.length > 0) {
+      const borrowedBook = this.userBorrowedBooks.find(
+        book => book.bookId === this.book!.id
+      );
+      this.isBookBorrowedByUser = !!borrowedBook;
+      this.currentBorrowRecord = borrowedBook || null;
+    } else {
+      this.isBookBorrowedByUser = false;
+      this.currentBorrowRecord = null;
+    }
   }
 
   // ✅ استعارة الكتاب للأعضاء فقط
@@ -98,14 +138,83 @@ export class BookDetailsComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.isBorrowing = false;
           this.successMessage = res.message || 'Book borrowed successfully!';
-          if (this.book) this.book.quantity -= 1;
+          
+          // تحديث حالة الكتاب والاستعارة
+          if (this.book) {
+            this.book.quantity -= 1;
+          }
+          
+          // إعادة تحميل قائمة الكتب المستعارة وتحديث الحالة
+          this.loadUserBorrowedBooks();
+          this.isBookBorrowedByUser = true;
 
-          setTimeout(() => this.successMessage = '', 3000);
+          setTimeout(() => {
+            this.successMessage = '';
+          }, 3000);
         },
         error: (err) => {
           this.isBorrowing = false;
           this.errorMessage = err.message || 'An error occurred while borrowing the book';
           console.error('Borrow error:', err);
+        }
+      });
+  }
+
+  // ✅ إعادة الكتاب
+  returnBook(): void {
+    if (!this.book || !this.authService.isLoggedIn()) {
+      return;
+    }
+
+    const currentUser = this.authService.getCurrentUser();
+    if (!currentUser?.id) {
+      this.errorMessage = 'Unable to identify user';
+      return;
+    }
+
+    // البحث عن سجل الاستعارة لهذا الكتاب
+    const borrowedBook = this.userBorrowedBooks.find(
+      book => book.bookId === this.book!.id
+    );
+
+    if (!borrowedBook) {
+      this.errorMessage = 'Borrow record not found';
+      return;
+    }
+
+    this.isReturning = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.borrowService.returnBook(
+      this.book.id,
+      currentUser.id,
+      borrowedBook.borrowDate
+    )
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.isReturning = false;
+          this.successMessage = res.message || 'Book returned successfully!';
+          
+          // تحديث حالة الكتاب والاستعارة
+          if (this.book) {
+            this.book.quantity += 1;
+          }
+          
+          // إعادة تحميل قائمة الكتب المستعارة وتحديث الحالة
+          this.loadUserBorrowedBooks();
+          this.isBookBorrowedByUser = false;
+          this.currentBorrowRecord = null;
+
+          setTimeout(() => {
+            this.successMessage = '';
+          }, 3000);
+        },
+        error: (err) => {
+          this.isReturning = false;
+          this.errorMessage = err.message || 'An error occurred while returning the book';
+          console.error('Return error:', err);
         }
       });
   }
@@ -119,7 +228,16 @@ export class BookDetailsComponent implements OnInit, OnDestroy {
   }
 
   get canBorrow(): boolean {
-    return this.isAvailable && this.authService.isLoggedIn() && this.authService.isMember();
+    return this.isAvailable && 
+           this.authService.isLoggedIn() && 
+           this.authService.isMember() &&
+           !this.isBookBorrowedByUser;
+  }
+
+  get canReturn(): boolean {
+    return this.authService.isLoggedIn() && 
+           this.authService.isMember() &&
+           this.isBookBorrowedByUser;
   }
 
   // ✅ Admin-only management functions

@@ -1,6 +1,6 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, tap } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, BehaviorSubject, tap, catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../../environments/environment';
@@ -31,7 +31,26 @@ export class AuthService {
   }
 
   register(data: RegisterRequest): Observable<any> {
-    return this.http.post(`${this.apiUrl}/Account/register`, data);
+    return this.http.post(`${this.apiUrl}/Account/register`, data, { 
+      observe: 'response' 
+    }).pipe(
+      catchError((error: HttpErrorResponse) => {
+        return throwError(() => error);
+      }),
+      tap(response => {
+        if (response.status === 200 && 
+            Array.isArray(response.body) && 
+            response.body.some(item => typeof item === 'string' && item.includes('already registered'))) {
+          throw new HttpErrorResponse({
+            error: response.body,
+            status: 400,
+            statusText: 'Bad Request',
+            url: response.url || ''
+          });
+        }
+        return response;
+      })
+    );
   }
 
   login(data: LoginRequest): Observable<AuthResponse> {
@@ -60,6 +79,17 @@ export class AuthService {
             this.setUser(user);
             this.currentUserSubject.next(user);
           }
+        }),
+        catchError((error: HttpErrorResponse) => {
+          // معالجة خاصة لخطأ 400 مع رسالة "enter valid data"
+          if (error.status === 400 && error.error === "enter valid data ") {
+            return throwError(() => new HttpErrorResponse({
+              error: "Invalid email or password",
+              status: 400,
+              statusText: "Bad Request",
+              url: error.url || ''}));
+          }
+          return throwError(() => error);
         })
       );
   }

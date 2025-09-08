@@ -36,7 +36,7 @@ export class OverdueBooksComponent implements OnInit, OnDestroy {
   returnBook(record: BorrowRecord): void {
     if (!record?.user?.id || !record.borrowDate) {
       console.error('Missing required data for return:', { record });
-      alert('لا يمكن إرجاع الكتاب: بيانات غير مكتملة');
+      alert('Cannot return book: incomplete data');
       return;
     }
 
@@ -58,15 +58,15 @@ export class OverdueBooksComponent implements OnInit, OnDestroy {
             this.overdueBooks = this.overdueBooks.filter(
               (b) => b.id !== record.id
             );
-            alert(response.message || 'تم إرجاع الكتاب بنجاح');
+            alert(response.message || 'Book returned successfully');
           } else {
-            alert(response.message || 'حدث خطأ أثناء إرجاع الكتاب');
+            alert(response.message || 'An error occurred while returning the book');
           }
           this.returningBook = null;
         },
         error: (error) => {
           console.error('Error returning book:', error);
-          alert(error.message || 'حدث خطأ أثناء إرجاع الكتاب');
+          alert(error.message || 'An error occurred while returning the book');
           this.returningBook = null;
         },
       });
@@ -88,12 +88,12 @@ export class OverdueBooksComponent implements OnInit, OnDestroy {
           console.error('Error loading overdue books:', error);
           this.isLoading = false;
           this.errorMessage =
-            'حدث خطأ أثناء تحميل الكتب المتأخرة. يرجى المحاولة مرة أخرى.';
+            'An error occurred while loading overdue books. Please try again.';
         },
       });
   }
 
-  // ==== دوال السلامة للتأكد من وجود بيانات المستخدم والكتاب ====
+  // ==== Safety functions to ensure user and book data exist ====
   getValidRecords(): BorrowRecord[] {
     return this.overdueBooks.filter(
       (record) => record?.user?.id && record?.book?.name
@@ -103,15 +103,15 @@ export class OverdueBooksComponent implements OnInit, OnDestroy {
   sendReminder(record: BorrowRecord): void {
     if (!record?.user?.email || !record?.book?.name) {
       console.error('Cannot send reminder: incomplete data', record);
-      alert('لا يمكن إرسال تذكير: البيانات غير مكتملة');
+      alert('Cannot send reminder: incomplete data');
       return;
     }
 
     this.selectedRecord = record;
-    // محاكاة إرسال الإشعار
+    // Simulate sending the notification
     setTimeout(() => {
       alert(
-        `تم إرسال تذكير إلى: ${record.user?.email}\nالرسالة: يرجى إرجاع الكتاب "${record.book?.name}"`
+        `Reminder sent to: ${record.user?.email}\nMessage: Please return the book "${record.book?.name}"`
       );
       this.selectedRecord = null;
     }, 1000);
@@ -121,13 +121,13 @@ export class OverdueBooksComponent implements OnInit, OnDestroy {
     const validRecords = this.getValidRecords();
     if (validRecords.length === 0) return;
 
-    if (confirm(`هل تريد إرسال تذكير لجميع ${validRecords.length} عضو؟`)) {
+    if (confirm(`Do you want to send a reminder to all ${validRecords.length} members?`)) {
       validRecords.forEach((record) => {
         if (record.user?.email && record.book?.name) {
           this.sendReminder(record);
         }
       });
-      alert('تم بدء إرسال التذكيرات لجميع الأعضاء');
+      alert('Reminders started being sent to all members');
     }
   }
 

@@ -364,8 +364,7 @@ export class BorrowService {
         )
       );
   }
-
-  getMemberNotReturnedBooks(userId: string): Observable<BorrowRecord[]> {
+ getMemberNotReturnedBooks(userId: string): Observable<BorrowRecord[]> {
     if (!userId) {
       console.error('No userId provided');
       return throwError(() => new Error('User ID must be specified'));
@@ -392,24 +391,27 @@ export class BorrowService {
             ? response
             : response.items || [];
 
-          return items.map((item: any) => ({
+          // تصفية الكتب التي لم يتم إرجاعها فقط
+          const notReturnedBooks = items.filter((item: any) => 
+            item.statusBook !== 'Returned' && !item.isReturned
+          );
+
+          return notReturnedBooks.map((item: any) => ({
             id: item.id,
             bookId: item.bookId,
             bookName: item.bookName || item.book?.name,
             userName: item.userName || item.user?.username,
-            statusBook:
-              item.statusBook ||
-              (item.isReturned ? 'Returned' : 'Not Returned'),
+            statusBook: item.statusBook || 'Not Returned',
             borrowDate: item.borrowDate,
-            dueDate: item.dueDate,
+            dueDate: item.dueDate || this.calculateDueDate(item.borrowDate), // التأكد من وجود dueDate
             returnDate: item.returnDate,
             author: item.author || item.book?.author,
             isbn: item.isbn,
             publishedYear: item.publishedYear,
             description: item.description,
             coverImageUrl: item.coverImageUrl || item.book?.coverImageUrl,
-            isReturned: item.isReturned,
-            isOverdue: item.isOverdue,
+            isReturned: item.isReturned || false,
+            isOverdue: item.isOverdue || false,
             book: item.book,
             user: item.user,
           }));
@@ -419,15 +421,37 @@ export class BorrowService {
 
   // Helper function to calculate dueDate
   private calculateDueDate(borrowDate: string): string {
-    const date = new Date(borrowDate);
-    date.setDate(date.getDate() + 7);
-    return date.toISOString().split('T')[0];
+    if (!borrowDate) {
+      // إذا لم يكن هناك borrowDate، نعيد تاريخ بعد 7 أيام من اليوم
+      const date = new Date();
+      date.setDate(date.getDate() + 7);
+      return date.toISOString().split('T')[0];
+    }
+    
+    try {
+      const date = new Date(borrowDate);
+      date.setDate(date.getDate() + 7);
+      return date.toISOString().split('T')[0];
+    } catch (error) {
+      console.error('Error calculating due date:', error, borrowDate);
+      // تاريخ افتراضي إذا كان هناك خطأ
+      const date = new Date();
+      date.setDate(date.getDate() + 7);
+      return date.toISOString().split('T')[0];
+    }
   }
 
   // Helper function to check for overdue
   private isOverdue(dueDate: string): boolean {
-    const due = new Date(dueDate);
-    const today = new Date();
-    return due < today;
+    if (!dueDate) return false;
+    
+    try {
+      const due = new Date(dueDate);
+      const today = new Date();
+      return due < today;
+    } catch (error) {
+      console.error('Error checking overdue:', error, dueDate);
+      return false;
+    }
   }
 }

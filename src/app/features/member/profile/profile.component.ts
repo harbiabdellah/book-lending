@@ -137,11 +137,27 @@ export class ProfileComponent implements OnInit, OnDestroy {
     return this.returningRecords.has(record.id);
   }
 
-  getDaysRemaining(dueDate: string): number {
-    const due = new Date(dueDate);
-    const today = new Date();
-    const diffTime = due.getTime() - today.getTime();
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  getDaysRemaining(dueDate: string | null | undefined): number {
+    if (!dueDate) {
+      return 0; // إذا لم يكن هناك dueDate، نعود بـ 0
+    }
+
+    try {
+      const due = new Date(dueDate);
+      const today = new Date();
+      
+      // تنظيف التواريخ للتأكد من المقارنة الصحيحة
+      today.setHours(0, 0, 0, 0);
+      due.setHours(0, 0, 0, 0);
+      
+      const diffTime = due.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      return diffDays;
+    } catch (error) {
+      console.error('Error calculating days remaining:', error, dueDate);
+      return 0;
+    }
   }
 
   isOverdue(record: BorrowRecord): boolean {
@@ -159,7 +175,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   getStatusText(record: BorrowRecord): string {
     const days = this.getDaysRemaining(record.dueDate);
-    if (days < 0) {
+    
+    if (isNaN(days)) {
+      return 'Date not available';
+    } else if (days < 0) {
       return `${Math.abs(days)} days overdue`;
     } else if (days === 0) {
       return 'Last day to return';

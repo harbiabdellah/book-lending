@@ -22,17 +22,14 @@
                 class="form-control"
                 id="username"
                 formControlName="username"
+                (input)="onFieldChange('username')"
                 placeholder="Enter your username"
-                [class.is-invalid]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched">
-              @if (registerForm.get('username')?.invalid && registerForm.get('username')?.touched) {
-                <div class="invalid-feedback">
-                  @if (registerForm.get('username')?.errors?.['required']) {
-                    <div>Username is required</div>
-                  }
-                  @if (registerForm.get('username')?.errors?.['minlength']) {
-                    <div>Username must be at least 3 characters</div>
-                  }
-                </div>
+                [class.is-invalid]="hasError('username', 'required') || hasError('username', 'minlength')">
+              @if (hasError('username', 'required')) {
+                <div class="invalid-feedback">Username is required</div>
+              }
+              @if (hasError('username', 'minlength')) {
+                <div class="invalid-feedback">Username must be at least 3 characters</div>
               }
             </div>
 
@@ -44,17 +41,17 @@
                 class="form-control"
                 id="email"
                 formControlName="email"
+                (input)="onFieldChange('email')"
                 placeholder="Enter your email"
-                [class.is-invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
-              @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
-                <div class="invalid-feedback">
-                  @if (registerForm.get('email')?.errors?.['required']) {
-                    <div>Email is required</div>
-                  }
-                  @if (registerForm.get('email')?.errors?.['email']) {
-                    <div>Invalid email format</div>
-                  }
-                </div>
+                [class.is-invalid]="hasError('email', 'required') || hasError('email', 'email') || hasError('email', 'duplicate')">
+              @if (hasError('email', 'required')) {
+                <div class="invalid-feedback">Email is required</div>
+              }
+              @if (hasError('email', 'email')) {
+                <div class="invalid-feedback">Invalid email format</div>
+              }
+              @if (hasError('email', 'duplicate')) {
+                <div class="invalid-feedback d-block">{{ emailError }}</div>
               }
             </div>
 
@@ -67,8 +64,9 @@
                   class="form-control"
                   id="password"
                   formControlName="password"
+                  (input)="onFieldChange('password')"
                   placeholder="Enter your password"
-                  [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+                  [class.is-invalid]="hasError('password', 'required') || hasError('password', 'minlength') || hasError('password', 'pattern')">
                 <button 
                   class="btn btn-outline-secondary" 
                   type="button" 
@@ -77,11 +75,11 @@
                   <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
                 </button>
               </div>
-              @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+              @if (hasError('password', 'required')) {
+                <div class="invalid-feedback">Password is required</div>
+              }
+              @if (hasError('password', 'minlength') || hasError('password', 'pattern')) {
                 <div class="invalid-feedback">
-                  @if (registerForm.get('password')?.errors?.['required']) {
-                    <div>Password is required</div>
-                  }
                   @for (error of passwordErrors; track error) {
                     <div>{{ error }}</div>
                   }
@@ -97,22 +95,22 @@
                 class="form-control"
                 id="phoneNumber"
                 formControlName="phoneNumber"
+                (input)="onFieldChange('phoneNumber')"
                 placeholder="Enter phone number (e.g., +201234567890)"
-                [class.is-invalid]="registerForm.get('phoneNumber')?.invalid && registerForm.get('phoneNumber')?.touched">
-              @if (registerForm.get('phoneNumber')?.invalid && registerForm.get('phoneNumber')?.touched) {
-                <div class="invalid-feedback">
-                  @if (registerForm.get('phoneNumber')?.errors?.['required']) {
-                    <div>Phone number is required</div>
-                  }
-                  @if (registerForm.get('phoneNumber')?.errors?.['pattern']) {
-                    <div>Invalid phone number format. Please use international format like +201234567890</div>
-                  }
-                </div>
+                [class.is-invalid]="hasError('phoneNumber', 'required') || hasError('phoneNumber', 'pattern') || hasError('phoneNumber', 'duplicate')">
+              @if (hasError('phoneNumber', 'required')) {
+                <div class="invalid-feedback">Phone number is required</div>
+              }
+              @if (hasError('phoneNumber', 'pattern')) {
+                <div class="invalid-feedback">Invalid phone number format. Please use international format like +201234567890</div>
+              }
+              @if (hasError('phoneNumber', 'duplicate')) {
+                <div class="invalid-feedback d-block">{{ phoneError }}</div>
               }
             </div>
 
-            <!-- Error Messages -->
-            @if (errorMessages.length > 0) {
+            <!-- Error Messages العامة -->
+            @if (errorMessages.length > 0 && (!emailError && !phoneError)) {
               <div class="alert alert-danger" role="alert">
                 <i class="fas fa-exclamation-circle me-2"></i>
                 @for (error of errorMessages; track error) {

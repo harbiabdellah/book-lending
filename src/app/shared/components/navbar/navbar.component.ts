@@ -50,12 +50,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
           takeUntil(this.destroy$)
         )
         .subscribe(searchTerm => {
-          if (searchTerm.trim()) {
-            this.performSearch(searchTerm);
-          } else {
-            this.searchResults = [];
-            this.showSearchResults = false;
-          }
+          this.handleSearch(searchTerm);
         });
     }
   }
@@ -65,28 +60,49 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  onSearchInput(event: any): void {
-    const value = event.target.value;
+  onSearchInput(event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    const value = inputElement.value;
     this.searchTerm = value;
     this.searchSubject.next(value);
   }
 
-  private performSearch(term: string): void {
+  onSearchChange(event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    const value = inputElement.value;
+    this.searchTerm = value;
+    this.searchSubject.next(value);
+  }
+
+  private handleSearch(term: string): void {
+    if (term.trim().length === 0) {
+      this.searchResults = [];
+      this.showSearchResults = false;
+      this.isSearching = false;
+      return;
+    }
+
     this.isSearching = true;
-    this.bookService.getBooks({ pageNumber: 1, pageSize: 20 })
+    this.showSearchResults = true;
+
+    // استخدام خدمة البحث المباشرة
+    this.bookService.getBooks({ pageNumber: 1, pageSize: 50 })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
+          const searchTerm = term.toLowerCase();
           this.searchResults = response.items.filter(book => 
-            book.name.toLowerCase().includes(term.toLowerCase()) ||
-            book.author.toLowerCase().includes(term.toLowerCase())
+            book.name.toLowerCase().includes(searchTerm) ||
+            book.author.toLowerCase().includes(searchTerm) ||
+            (book.isbn && book.isbn.toLowerCase().includes(searchTerm))
           ).slice(0, 5);
-          this.showSearchResults = true;
+          
           this.isSearching = false;
         },
         error: (error) => {
           console.error('Search error:', error);
           this.isSearching = false;
+          this.searchResults = [];
         }
       });
   }
@@ -94,6 +110,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   selectBook(book: Book): void {
     this.router.navigate(['/books', book.id]);
     this.searchTerm = '';
+    this.searchResults = [];
     this.showSearchResults = false;
   }
 

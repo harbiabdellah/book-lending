@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AuthGuard } from './core/interceptors/auth.guard';
 import { AdminGuard } from './core/interceptors/admin.guard';
 
+import { NotFoundComponent } from './shared/components/not-found/not-found.component';
 
 
 export const routes: Routes = [
@@ -47,5 +48,6 @@ export const routes: Routes = [
       loadChildren: () => import('./features/member/member.routes').then(m => m.MEMBER_ROUTES),
     canActivate: [AuthGuard]
   },
-  { path: '**', redirectTo: '' }
+  {path: '**', component: NotFoundComponent }
+
 ];

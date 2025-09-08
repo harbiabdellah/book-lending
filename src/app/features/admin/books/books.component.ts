@@ -7,6 +7,7 @@ import { BookService } from '../../../core/services/book.service';
 import { Book, BookRequest } from '../../../core/models/book.model';
 
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-admin-books',
@@ -30,6 +31,7 @@ export class BooksComponent implements OnInit, OnDestroy {
 
   constructor(
     private bookService: BookService,
+      private route: ActivatedRoute,  
     private fb: FormBuilder
   ) {
     this.bookForm = this.fb.group({
@@ -43,8 +45,15 @@ export class BooksComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit(): void {
+   ngOnInit(): void {
     this.loadBooks();
+
+    // لو جاي من الداشبورد نفتح فورم الإضافة تلقائي
+    this.route.queryParams.subscribe(params => {
+      if (params['action'] === 'add') {
+        this.openAddForm();
+      }
+    });
   }
 
   ngOnDestroy(): void {

@@ -4,18 +4,13 @@ import { RouterModule } from '@angular/router';
 import { Subject, takeUntil, forkJoin } from 'rxjs';
 import { BookService } from '../../../core/services/book.service';
 import { BorrowService } from '../../../core/services/borrow.service';
-import { Book } from '../../../core/models/book.model';
 import { BorrowRecord } from '../../../core/models/borrow.model';
-import { PaginationParams } from '../../../core/models/api-response.model';
 
 interface BookBorrowStats {
   bookId: number;
   bookTitle: string;
   totalBorrows: number;
-  currentBorrows: Array<{
-    userName: string;
-    borrowDate: Date;
-  }>;
+  currentBorrows: Array<{ userName: string; borrowDate: Date }>;
   hasOverdue: boolean;
   allReturned: boolean;
 }
@@ -39,7 +34,6 @@ interface MostBorrowedBook {
   styleUrls: ['./dashboard.component.scss'],
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  // إحصائيات عامة
   totalBooks = 0;
   availableBooks = 0;
   borrowedBooks = 0;
@@ -48,19 +42,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
   activeMembers = 0;
   activeBorrows = 0;
 
-  // القوائم الرئيسية
   groupedBorrows: BookBorrowStats[] = [];
   overdueBooksList: BorrowRecord[] = [];
   mostBorrowedBooks: MostBorrowedBook[] = [];
   monthlyStats: MonthlyStats[] = [];
 
-  // حالة التحميل
   isLoading = false;
   isLoadingBorrowed = false;
   isLoadingOverdue = false;
   isLoadingStats = false;
 
-  // التاب النشط
   activeTab = 'all';
   private destroy$ = new Subject<void>();
   private refreshTimer: any;
@@ -72,9 +63,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadDashboardData();
-    this.refreshTimer = setInterval(() => {
-      this.loadDashboardData();
-    }, 30000);
+    this.refreshTimer = setInterval(() => this.loadDashboardData(), 30000);
   }
 
   ngOnDestroy(): void {
@@ -92,9 +81,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: () => {
-          this.isLoading = false;
-        },
+        next: () => (this.isLoading = false),
         error: (error) => {
           console.error('Error loading dashboard data:', error);
           this.isLoading = false;
@@ -104,14 +91,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadAllBorrowedBooks(): Promise<void> {
     this.isLoadingBorrowed = true;
-
     return new Promise((resolve, reject) => {
       this.borrowService
         .getAllBorrowedBooks({ pageNumber: 1, pageSize: 1000 })
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (response) => {
-            console.log('Borrowed books loaded:', response.items);
             this.groupBorrowsByBook(response.items);
             this.activeBorrows = response.items.filter(
               (r) => r.statusBook === 'Not Returned'
@@ -129,7 +114,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private groupBorrowsByBook(records: BorrowRecord[]): void {
-    console.log('Grouping records:', records);
     const bookGroups = new Map<number, BookBorrowStats>();
 
     records.forEach((record) => {
@@ -150,16 +134,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
         group.allReturned = group.currentBorrows.length === 0;
       } else {
         bookGroups.set(bookId, {
-          bookId: bookId,
+          bookId,
           bookTitle: record.bookName,
           totalBorrows: 1,
           currentBorrows: isCurrentlyBorrowed
-            ? [
-                {
-                  userName: record.userName,
-                  borrowDate: new Date(record.borrowDate),
-                },
-              ]
+            ? [{ userName: record.userName, borrowDate: new Date(record.borrowDate) }]
             : [],
           hasOverdue: isOverdue,
           allReturned: !isCurrentlyBorrowed,
@@ -171,24 +150,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
       (a, b) => b.totalBorrows - a.totalBorrows
     );
 
-    console.log('Grouped borrows:', this.groupedBorrows);
-
-    this.mostBorrowedBooks = this.groupedBorrows.slice(0, 5).map((group) => ({
-      bookTitle: group.bookTitle,
-      borrowCount: group.totalBorrows,
+    this.mostBorrowedBooks = this.groupedBorrows.slice(0, 5).map((g) => ({
+      bookTitle: g.bookTitle,
+      borrowCount: g.totalBorrows,
     }));
   }
 
   private loadOverdueBooks(): Promise<void> {
     this.isLoadingOverdue = true;
-
     return new Promise((resolve, reject) => {
       this.borrowService
         .getOverdueBooks({ pageNumber: 1, pageSize: 100 })
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (response) => {
-            console.log('Overdue books loaded:', response.items);
             this.overdueBooksList = response.items;
             this.overdueBooks = response.items.length;
             this.isLoadingOverdue = false;
@@ -205,14 +180,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadStatistics(): Promise<void> {
     this.isLoadingStats = true;
-
     return new Promise((resolve, reject) => {
       forkJoin({
         books: this.bookService.getBooks({ pageNumber: 1, pageSize: 1 }),
-        borrows: this.borrowService.getAllBorrowedBooks({
-          pageNumber: 1,
-          pageSize: 1,
-        }),
+        borrows: this.borrowService.getAllBorrowedBooks({ pageNumber: 1, pageSize: 1 }),
       })
         .pipe(takeUntil(this.destroy$))
         .subscribe({
@@ -239,35 +210,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     for (let i = 0; i < 6; i++) {
       const date = new Date(today.getFullYear(), today.getMonth() - i, 1);
-      const monthKey = date.toLocaleDateString('ar-SA', {
-        year: 'numeric',
-        month: 'long',
-      });
-      months.set(monthKey, {
-        month: monthKey,
-        borrowCount: 0,
-        overdueCount: 0,
-      });
+      const key = date.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long' });
+      months.set(key, { month: key, borrowCount: 0, overdueCount: 0 });
     }
 
     this.groupedBorrows.forEach((group) => {
       group.currentBorrows.forEach((borrow) => {
-        const borrowMonth = borrow.borrowDate.toLocaleDateString('ar-SA', {
-          year: 'numeric',
-          month: 'long',
-        });
-        const monthStat = months.get(borrowMonth);
-        if (monthStat) monthStat.borrowCount++;
+        const m = borrow.borrowDate.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long' });
+        if (months.has(m)) months.get(m)!.borrowCount++;
       });
     });
 
     this.overdueBooksList.forEach((book) => {
-      const overdueMonth = new Date(book.borrowDate).toLocaleDateString(
-        'ar-SA',
-        { year: 'numeric', month: 'long' }
-      );
-      const monthStat = months.get(overdueMonth);
-      if (monthStat) monthStat.overdueCount++;
+      const m = new Date(book.borrowDate).toLocaleDateString('ar-SA', { year: 'numeric', month: 'long' });
+      if (months.has(m)) months.get(m)!.overdueCount++;
     });
 
     this.monthlyStats = Array.from(months.values());
@@ -275,41 +231,32 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   isOverdueRecord(record: BorrowRecord): boolean {
     if (record.statusBook === 'Returned') return false;
-    const dueDate = new Date(record.dueDate);
-    return dueDate < new Date();
+    return new Date(record.dueDate) < new Date();
   }
 
   calculateOverdueDays(dueDate: string): number {
-    const due = new Date(dueDate);
-    const today = new Date();
-    const diffTime = Math.abs(today.getTime() - due.getTime());
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return Math.ceil(
+      Math.abs(new Date().getTime() - new Date(dueDate).getTime()) /
+        (1000 * 60 * 60 * 24)
+    );
   }
 
   onTabChange(tab: string): void {
     this.activeTab = tab;
-    switch (tab) {
-      case 'all':
-        this.loadAllBorrowedBooks();
-        break;
-      case 'overdue':
-        this.loadOverdueBooks();
-        break;
-      case 'statistics':
-        this.loadStatistics();
-        break;
-    }
+    if (tab === 'all') this.loadAllBorrowedBooks();
+    if (tab === 'overdue') this.loadOverdueBooks();
+    if (tab === 'statistics') this.loadStatistics();
   }
 
   sendReminder(bookId: number): void {
-    const book = this.groupedBorrows.find((group) => group.bookId === bookId);
+    const book = this.groupedBorrows.find((g) => g.bookId === bookId);
     if (!book || book.currentBorrows.length === 0) {
       alert('لا يمكن إرسال التذكير: لا توجد استعارات حالية');
       return;
     }
 
-    let sentCount = 0;
-    let errorCount = 0;
+    let sent = 0;
+    let errors = 0;
 
     book.currentBorrows.forEach((borrow) => {
       this.borrowService
@@ -317,61 +264,50 @@ export class DashboardComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: () => {
-            sentCount++;
-            if (sentCount + errorCount === book.currentBorrows.length) {
-              alert(`تم إرسال ${sentCount} تذكير بنجاح`);
-            }
+            sent++;
+            if (sent + errors === book.currentBorrows.length)
+              alert(`تم إرسال ${sent} تذكير بنجاح`);
           },
           error: () => {
-            errorCount++;
-            if (sentCount + errorCount === book.currentBorrows.length) {
-              alert(
-                `تم إرسال ${sentCount} تذكير، فشل إرسال ${errorCount} تذكير`
-              );
-            }
+            errors++;
+            if (sent + errors === book.currentBorrows.length)
+              alert(`تم إرسال ${sent} تذكير، فشل ${errors}`);
           },
         });
     });
   }
 
   sendOverdueNotification(borrowId: number): void {
-    const book = this.overdueBooksList.find((b) => b.id === borrowId);
-    if (!book) {
-      alert('لا يمكن إرسال الإشعار: الكتاب غير موجود');
-      return;
-    }
-
     this.borrowService
       .sendOverdueNotification(borrowId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => alert('تم إرسال إشعار التأخير بنجاح'),
-        error: (error) => {
-          console.error('Failed to send overdue notification:', error);
-          alert(error.message || 'حدث خطأ أثناء إرسال الإشعار');
-        },
+        error: (e) => alert(e.message || 'حدث خطأ أثناء إرسال الإشعار'),
       });
   }
 
   getStatsCardClass(stat: string): string {
-    const classes: { [key: string]: string } = {
-      total: 'bg-primary',
-      available: 'bg-success',
-      borrowed: 'bg-warning',
-      overdue: 'bg-danger',
-      members: 'bg-info',
-    };
-    return classes[stat] || 'bg-secondary';
+    return (
+      {
+        total: 'bg-primary',
+        available: 'bg-success',
+        borrowed: 'bg-warning',
+        overdue: 'bg-danger',
+        members: 'bg-info',
+      }[stat] || 'bg-secondary'
+    );
   }
 
   getStatsIcon(stat: string): string {
-    const icons: { [key: string]: string } = {
-      total: 'fa-books',
-      available: 'fa-check-circle',
-      borrowed: 'fa-book-reader',
-      overdue: 'fa-clock',
-      members: 'fa-users',
-    };
-    return icons[stat] || 'fa-chart-bar';
+    return (
+      {
+        total: 'fa-books',
+        available: 'fa-check-circle',
+        borrowed: 'fa-book-reader',
+        overdue: 'fa-clock',
+        members: 'fa-users',
+      }[stat] || 'fa-chart-bar'
+    );
   }
 }
